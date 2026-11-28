@@ -48,7 +48,7 @@ describe('alerts', () => {
     expect(r.levels).toEqual([0, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3]);
     expect(types(r.effects[1])).toEqual(['tint:red']);
     expect(types(r.effects[2])).toEqual(['notify', 'chime:soft']);
-    expect(types(r.effects[6])).toEqual(['notify', 'pulse:true']);
+    expect(types(r.effects[6])).toEqual(['notify', 'pulse:true', 'closeDistraction']);
     expect(r.effects[2][0]).toEqual({ type: 'notify', level: 2, title: "You've been on Instagram for 1 min", body: 'Back to Biology?' });
     expect(r.effects[6][0]).toMatchObject({ level: 3, title: "You've been on Instagram for 3 min" });
     expect(r.effects.flat().filter((e) => e.type === 'notify')).toHaveLength(2);
@@ -97,3 +97,4 @@ describe('alerts', () => {
     expect(e[0]).toMatchObject({ type: 'notify', title: "You've been on your phone for 3 min", body: 'Back to studying?' });
   });
 });
+
