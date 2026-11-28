@@ -5,34 +5,34 @@ import type { EnforcerApi } from '../contracts/native';
 let focusActive = false;
 let focusEndsAt = 0;
 
-export function startFocus(minutes: number) {
+export function startFocus(minutes: number, nowMs: number = Date.now()) {
   focusActive = true;
-  focusEndsAt = Date.now() + minutes * 60 * 1000;
+  focusEndsAt = nowMs + minutes * 60 * 1000;
 }
 
-export function endFocus(): boolean {
-  if (Date.now() >= focusEndsAt) {
+export function endFocus(nowMs: number = Date.now()): boolean {
+  if (nowMs >= focusEndsAt) {
     focusActive = false;
     return true;
   }
   return false;
 }
 
-export function isFocusActive(): boolean {
+export function isFocusActive(nowMs: number = Date.now()): boolean {
   if (!focusActive) return false;
-  if (Date.now() >= focusEndsAt) {
+  if (nowMs >= focusEndsAt) {
     focusActive = false;
     return false;
   }
   return true;
 }
 
-export function canCloseLarpless(): boolean {
-  return !isFocusActive();
+export function canCloseLarpless(nowMs: number = Date.now()): boolean {
+  return !isFocusActive(nowMs);
 }
 
-export function onCloseAttempt(): "block-close" | "allow-close" {
-  if (isFocusActive()) {
+export function onCloseAttempt(nowMs: number = Date.now()): "block-close" | "allow-close" {
+  if (isFocusActive(nowMs)) {
     return "block-close";
   }
   return "allow-close";

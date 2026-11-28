@@ -659,7 +659,7 @@ export function createSessionController(deps: SessionControllerDeps): SessionCon
       const preset: PomodoroPreset | null = opts.pomodoro === 'off' ? null : opts.pomodoro;
 // Lock Mode: lock Larpless for the pomodoro length (default 25 min)
 const focusMinutes = preset ? parseInt(String(preset).split('/')[0], 10) || 25 : 25;
-startFocus(focusMinutes);
+startFocus(focusMinutes, t);
 
       set({
         status: 'running',
@@ -736,10 +736,6 @@ startFocus(focusMinutes);
 
     end() {
       if (ending) return ending;
-if (isFocusActive()) {
-  log('[session] Focus still on - end blocked by Lock Mode');
-  return Promise.resolve(null);
-}
       if (!sessionId) return Promise.resolve(null);
       const sid = sessionId;
       ending = (async () => {
@@ -941,3 +937,5 @@ if (isFocusActive()) {
 
   return controller;
 }
+
+
