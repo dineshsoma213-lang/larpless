@@ -10,6 +10,7 @@ import { useNavStore } from '../../store/navStore';
 import { useSessionStore } from '../../store/sessionStore';
 import { Text } from '../components/Text';
 import { endSession, isLive } from '../lib/actions';
+import { isFocusActive } from '../../native/enforcer';
 import { colors, space, themed } from '../theme';
 
 /** Handle 'quitRequested': hold the quit, end and save a live session, then quit. */
@@ -17,6 +18,12 @@ export function saveSessionAndQuit(): void {
   const nav = useNavStore.getState();
   if (nav.savingOnQuit) {
     native.appShell.holdQuit(); // a second close while saving: still on it
+    return;
+  }
+  // Lock Mode: focus still on — hold the quit, keep the session running.
+  if (isFocusActive()) {
+    native.appShell.holdQuit();
+    native.notifications.post({ id: 'fl-lock-mode', title: 'Focus still on', body: 'Finish your focus session first — LarpLess stays open.', sound: false }).catch(() => {});
     return;
   }
   if (!isLive(useSessionStore.getState().status)) {
@@ -59,3 +66,4 @@ const styles = themed(() => StyleSheet.create({
   },
   body: { marginTop: space.xs },
 }));
+
