@@ -26,6 +26,7 @@ import { windowKey } from './classifier';
 import type { Classifier, ClassifyResult } from './classifier';
 import type { Db } from './db';
 import { computeSummary } from './focus';
+import { startFocus, isFocusActive } from '../native/enforcer';
 import { newId } from './ids';
 import type { OllamaClient } from './ollama';
 import { freeze, initPomodoro, isBreak, phaseDurationMs, skip, thaw, tick as pomoTick, toggle } from './pomodoro';
@@ -656,6 +657,9 @@ export function createSessionController(deps: SessionControllerDeps): SessionCon
       resetWindowWatch();
       // The preset the user picked is the length they get. demoFast only shortens alerts.
       const preset: PomodoroPreset | null = opts.pomodoro === 'off' ? null : opts.pomodoro;
+// Lock Mode: lock Larpless for the pomodoro length (default 25 min)
+const focusMinutes = preset ? parseInt(String(preset).split('/')[0], 10) || 25 : 25;
+startFocus(focusMinutes);
 
       set({
         status: 'running',
@@ -732,6 +736,10 @@ export function createSessionController(deps: SessionControllerDeps): SessionCon
 
     end() {
       if (ending) return ending;
+if (isFocusActive()) {
+  log('[session] Focus still on - end blocked by Lock Mode');
+  return Promise.resolve(null);
+}
       if (!sessionId) return Promise.resolve(null);
       const sid = sessionId;
       ending = (async () => {
